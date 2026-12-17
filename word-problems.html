@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trigger and transaction problems</title>
+<meta name="claude:search" content="Practice word problems for a database systems final where each story asks the student to write an SQL trigger or an SQL transaction. Each problem shows a scenario, the table schemas and the task, with a hint and a model answer that open on click. Includes a phrase-to-syntax decoder for turning English into trigger clauses and isolation levels.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#ffffff,#1d1f22);--ink:light-dark(#111214,#ecedef);--mute:light-dark(#55585e,#a3a7ad);--line:light-dark(#cfd1d5,#33363b);--acc:#ff4f00;--accsoft:light-dark(#ffe3d6,#3a2014);--code:light-dark(#f4f5f6,#101113)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+main,header .in,nav .in{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:#111214;color:#ecedef;padding:36px 0 30px}
+header h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;font-weight:700}
+header p{margin:0;color:#b9bcc2;max-width:72ch}
+header b{color:#fff}
+header a{color:#ff8a50}
+.dec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;margin-top:26px}
+.dbox{background:#1d1f22;border:1px solid #33363b;border-radius:10px;padding:16px 16px 10px}
+.dbox h2{font-size:15px;margin:0 0 10px;color:#b9bcc2;font-weight:500}
+.dr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:7px 0;border-top:1px solid #2b2e33;font-size:14px;line-height:1.4}
+.dr:first-of-type{border-top:0}
+.dr span{color:#d4d6da}.dr .r{color:#b9bcc2}
+.dr code{font:13.5px/1.4 "Geist Mono",monospace;color:#ff8a50}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .in{display:flex;gap:6px;overflow-x:auto;padding-block:8px}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:9px 14px;border-radius:999px;font-weight:500;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--accsoft);outline:none}
+section{padding:40px 0 10px}
+h2.s{font-size:clamp(28px,3.6vw,40px);line-height:1.05;margin:0 0 6px}
+.lede{color:var(--mute);margin:0 0 20px;max-width:78ch}
+.pb{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin:14px 0}
+.pb h3{font-size:20px;margin:0 0 8px;line-height:1.25}
+.pb h3 small{color:var(--acc);font-weight:700;margin-right:6px;font-size:inherit}
+.tag{display:inline-block;font-size:13px;padding:1px 9px;border-radius:999px;background:var(--accsoft);margin:0 6px 4px 0;font-weight:500}
+.pb p{margin:8px 0;max-width:80ch}
+.task{border-left:4px solid var(--acc);padding:4px 0 4px 12px;margin:12px 0;font-weight:500}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font:14px/1.5 "Geist Mono",monospace;margin:8px 0}
+code{font-family:"Geist Mono",monospace;font-size:.92em}
+p code,li code{background:var(--code);padding:1px 5px;border-radius:4px}
+details{border:1px solid var(--line);border-radius:8px;margin:10px 0;background:var(--bg)}
+details>summary{cursor:pointer;padding:12px 14px;min-height:44px;font-weight:500;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"+";display:inline-block;width:18px;color:var(--acc);font-weight:700}
+details[open]>summary::before{content:"−"}
+details>summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:8px}
+details .b{padding:0 14px 12px}
+ul{padding-left:20px;margin:6px 0}li{margin:3px 0}
+.all{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}
+.all button{font:inherit;font-size:14px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.all button:focus-visible{outline:2px solid var(--acc)}
+footer{padding:30px 20px 50px;color:var(--mute);font-size:14px;max-width:1240px;margin:0 auto}
+footer a{color:var(--ink)}
+@media(max-width:600px){main,header .in,nav .in{padding-left:16px;padding-right:16px}header{padding:26px 0 22px}.dbox{padding:14px 12px 8px}.dr{grid-template-columns:minmax(0,1fr);gap:2px}.pb{padding:14px 12px}pre{font-size:12.5px;padding:10px;line-height:1.45}details .b{padding:0 10px 10px}section{padding-top:30px}nav a{padding:9px 11px}.pb h3{font-size:18px}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>Trigger and transaction word problems</h1>
+<p>Each problem tells a short story. You decide whether it needs a <b>trigger</b> or a <b>transaction</b>, then write the SQL. Try each one before you open the hint, then the model answer. Answers use the textbook (SQL standard) syntax from lecW9 and lecW11. I wrote all of these problems for practice. They are not from your professor. <a href="./">Back to the study guide</a>.</p>
+<div class="dec">
+<div class="dbox"><h2>Turning the story into a trigger</h2>
+<div class="dr"><span>"whenever a ... is added / placed / enrolled"</span><div class="r"><code>AFTER INSERT ON R</code></div></div>
+<div class="dr"><span>"when the price / salary / score changes"</span><div class="r"><code>AFTER UPDATE OF attr ON R</code></div></div>
+<div class="dr"><span>"when a ... is removed / returned / cancelled"</span><div class="r"><code>AFTER DELETE ON R</code></div></div>
+<div class="dr"><span>"compare old value with new value"</span><div class="r"><code>OLD ROW AS o, NEW ROW AS n</code></div></div>
+<div class="dr"><span>"each ... ", "for that customer"</span><div class="r"><code>FOR EACH ROW</code></div></div>
+<div class="dr"><span>"after a bulk change, the total / average / count must ..."</span><div class="r"><code>FOR EACH STATEMENT</code> + <code>OLD/NEW TABLE</code></div></div>
+<div class="dr"><span>"undo", "not allowed", "restore"</span><div class="r">action puts OLD values back or deletes NEW ones</div></div>
+<div class="dr"><span>"insert through the view"</span><div class="r"><code>INSTEAD OF INSERT ON View</code></div></div>
+</div>
+<div class="dbox"><h2>Turning the story into a transaction</h2>
+<div class="dr"><span>"both must happen or neither", "if it fails, nothing changes"</span><div class="r"><code>START TRANSACTION ... COMMIT / ROLLBACK</code></div></div>
+<div class="dr"><span>"two clerks / agents / ATMs at the same time"</span><div class="r">lost update risk → <code>SERIALIZABLE</code></div></div>
+<div class="dr"><span>"report must be consistent", "numbers must add up"</span><div class="r"><code>READ ONLY</code> + <code>SERIALIZABLE</code></div></div>
+<div class="dr"><span>"must not see changes that might be cancelled"</span><div class="r">at least <code>READ COMMITTED</code></div></div>
+<div class="dr"><span>"reading the same rows twice must give the same values"</span><div class="r">at least <code>REPEATABLE READ</code></div></div>
+<div class="dr"><span>"new rows must not appear between reads"</span><div class="r"><code>SERIALIZABLE</code> (stops phantoms)</div></div>
+<div class="dr"><span>"rough numbers are fine, speed matters"</span><div class="r"><code>READ UNCOMMITTED</code> (read only by default)</div></div>
+</div>
+</div>
+</div></header>
+
+<nav><div class="in"><a href="#trig">Trigger problems</a><a href="#trans">Transaction problems</a><a href="#mixed">Mixed problems</a><a href="./">Study guide</a></div></nav>
+
+<main>
+<section id="trig">
+<h2 class="s">Trigger problems</h2>
+<p class="lede">For each one, first name the event, the timing, row or statement level, and what REFERENCING you need. Then write it.</p>
+<div class="all"><button type="button" data-open="trig">Open all answers</button><button type="button" data-close="trig">Close all</button></div>
+<div id="trigL"></div>
+</section>
+
+<section id="trans">
+<h2 class="s">Transaction problems</h2>
+<p class="lede">For each one, decide what goes inside the transaction, where COMMIT and ROLLBACK go, and which isolation level and access mode (READ ONLY or READ WRITE) fit.</p>
+<div class="all"><button type="button" data-open="trans">Open all answers</button><button type="button" data-close="trans">Close all</button></div>
+<div id="transL"></div>
+</section>
+
+<section id="mixed">
+<h2 class="s">Mixed problems</h2>
+<p class="lede">These need you to decide which tool fits, or use both.</p>
+<div id="mixedL"></div>
+</section>
+</main>
+
+<footer>Practice problems written for CSC 336 final prep, based on the trigger slides (lecW9 slides 41 to 62), the view trigger slides (lecW12) and the transaction slides (lecW11). <a href="./">Back to the study guide</a>.</footer>
+
+<script>
+{
+const T=[
+{t:"Library checkouts",tags:["insert","row-level"],
+s:"A library keeps how many copies of each book are on the shelf. Every time a member checks out a book, a row is added to Loans. The shelf count must go down by one automatically.",
+schema:`Books(isbn, title, copiesAvailable)
+Loans(loanId, isbn, memberId, dateOut)`,
+task:"Write a trigger that lowers copiesAvailable by 1 for the borrowed book whenever a loan is recorded.",
+hint:"Event: a row is added to Loans, so AFTER INSERT ON Loans. An insert has only a NEW row. Each loan changes one book, so FOR EACH ROW. No condition is needed.",
+ans:`CREATE TRIGGER CheckoutTrig
+AFTER INSERT ON Loans
+REFERENCING NEW ROW AS n
+FOR EACH ROW
+UPDATE Books
+SET copiesAvailable = copiesAvailable - 1
+WHERE isbn = n.isbn;`,
+why:"The WHERE on isbn makes sure only the borrowed book changes. The WHEN clause is optional, and we leave it out because every loan must be counted."},
+
+{t:"Library returns",tags:["delete","row-level"],
+s:"When a member returns a book, the library deletes the loan row. The shelf count must go back up.",
+schema:`Books(isbn, title, copiesAvailable)
+Loans(loanId, isbn, memberId, dateOut)`,
+task:"Write a trigger that raises copiesAvailable by 1 whenever a loan is deleted.",
+hint:"A delete has only an OLD row. You need the isbn of the deleted loan.",
+ans:`CREATE TRIGGER ReturnTrig
+AFTER DELETE ON Loans
+REFERENCING OLD ROW AS o
+FOR EACH ROW
+UPDATE Books
+SET copiesAvailable = copiesAvailable + 1
+WHERE isbn = o.isbn;`,
+why:"NEW ROW is not allowed on a DELETE event. Common mistake: writing n.isbn here."},
+
+{t:"Price change audit",tags:["update","row-level","condition"],
+s:"An online store wants a history of every real price change, so it can show customers \"was $X, now $Y\". Updates that set the price to the same value must not be logged.",
+schema:`Products(pid, name, price, stock)
+PriceHistory(pid, oldPrice, newPrice)`,
+task:"Write a trigger that records the old and new price whenever a product's price actually changes.",
+hint:"Only price updates matter: UPDATE OF price. You need both old and new rows. The \"actually changes\" part is the WHEN condition.",
+ans:`CREATE TRIGGER PriceAudit
+AFTER UPDATE OF price ON Products
+REFERENCING
+   OLD ROW AS o
+   NEW ROW AS n
+FOR EACH ROW
+WHEN (o.price <> n.price)
+INSERT INTO PriceHistory
+VALUES(n.pid, o.price, n.price);`,
+why:"Same shape as PriceTrig (slide 53). UPDATE OF price means updates to name or stock do not wake the trigger at all."},
+
+{t:"Salary cut not allowed",tags:["update","row-level","undo"],
+s:"Company policy says an employee's salary may go up but never down. If someone runs an UPDATE that lowers a salary, the old salary must be put back.",
+schema:`Emp(eid, name, salary, deptId)`,
+task:"Write a trigger that undoes any update that lowers an employee's salary.",
+hint:"This is the NetWorthTrigger pattern (Example 7.13). Condition: old salary greater than new salary. Action: an UPDATE that sets salary back to the old value, only for that employee.",
+ans:`CREATE TRIGGER NoSalaryCut
+AFTER UPDATE OF salary ON Emp
+REFERENCING
+   OLD ROW AS OldTuple
+   NEW ROW AS NewTuple
+FOR EACH ROW
+WHEN (OldTuple.salary > NewTuple.salary)
+   UPDATE Emp
+   SET salary = OldTuple.salary
+   WHERE eid = NewTuple.eid;`,
+why:"Without WHERE eid = NewTuple.eid, every employee's salary would be set to this one person's old salary."},
+
+{t:"Course capacity",tags:["insert","row-level","undo"],
+s:"Each course has a capacity. Students enroll by inserting into Enrolled. If an enrollment pushes a course over its capacity, that enrollment must be removed.",
+schema:`Courses(cid, title, capacity)
+Enrolled(sid, cid)`,
+task:"Write a trigger that deletes a new enrollment if the course now has more students than its capacity.",
+hint:"AFTER INSERT, so the new row is already counted. Compare a COUNT(*) subquery on Enrolled with the capacity subquery on Courses.",
+ans:`CREATE TRIGGER CapacityTrig
+AFTER INSERT ON Enrolled
+REFERENCING NEW ROW AS n
+FOR EACH ROW
+WHEN ((SELECT COUNT(*) FROM Enrolled
+       WHERE cid = n.cid)
+      >
+      (SELECT capacity FROM Courses
+       WHERE cid = n.cid))
+DELETE FROM Enrolled
+WHERE sid = n.sid AND cid = n.cid;`,
+why:"The condition may be any boolean SQL expression, including subqueries. An assertion could state the same rule, but the DBMS often cannot tell when to check an assertion. The trigger checks only on inserts into Enrolled."},
+
+{t:"Overdrawn accounts",tags:["update","row-level","condition"],
+s:"A bank wants a list of accounts that have just gone negative, so staff can call the owner. An account that was already negative and goes further negative should not be added again.",
+schema:`Accounts(acctNo, owner, balance)
+Overdrawn(acctNo, owner, balance)`,
+task:"Write a trigger that adds an account to Overdrawn when an update moves its balance from 0 or more to below 0.",
+hint:"The condition needs both the old and the new balance.",
+ans:`CREATE TRIGGER OverdraftTrig
+AFTER UPDATE OF balance ON Accounts
+REFERENCING
+   OLD ROW AS o
+   NEW ROW AS n
+FOR EACH ROW
+WHEN (o.balance >= 0 AND n.balance < 0)
+INSERT INTO Overdrawn
+VALUES(n.acctNo, n.owner, n.balance);`,
+why:"Checking only n.balance < 0 would add the account again on every later withdrawal."},
+
+{t:"Hospital ward transfer",tags:["update","row-level","BEGIN END"],
+s:"A hospital tracks how many beds are in use in each ward. When a patient is moved to another ward (their ward attribute is updated), the old ward has one more free bed and the new ward has one fewer.",
+schema:`Patients(pid, name, ward)
+Wards(ward, beds, occupied)`,
+task:"Write a trigger that keeps Wards.occupied correct when a patient changes ward.",
+hint:"Two UPDATE statements, one for the old ward and one for the new, so you need BEGIN ... END. Skip updates that do not really change the ward.",
+ans:`CREATE TRIGGER TransferTrig
+AFTER UPDATE OF ward ON Patients
+REFERENCING
+   OLD ROW AS o
+   NEW ROW AS n
+FOR EACH ROW
+WHEN (o.ward <> n.ward)
+BEGIN
+   UPDATE Wards SET occupied = occupied - 1
+   WHERE ward = o.ward;
+   UPDATE Wards SET occupied = occupied + 1
+   WHERE ward = n.ward;
+END;`,
+why:"The old row tells you which ward to decrease and the new row tells you which ward to increase. This is the same idea as Total_sal1 on slide 62 (add new, subtract old)."},
+
+{t:"Member leaves the library",tags:["delete","row-level","BEGIN END"],
+s:"When a member is deleted, the library wants to keep their id and name in FormerMembers, and also remove all of that member's open loans. (Assume Loans.memberId has no foreign key constraint.)",
+schema:`Members(memberId, name)
+Loans(loanId, isbn, memberId, dateOut)
+FormerMembers(memberId, name)`,
+task:"Write one trigger that does both actions when a member is deleted.",
+hint:"DELETE event, OLD ROW only. Two statements in the action.",
+ans:`CREATE TRIGGER MemberLeaves
+AFTER DELETE ON Members
+REFERENCING OLD ROW AS o
+FOR EACH ROW
+BEGIN
+   INSERT INTO FormerMembers
+   VALUES(o.memberId, o.name);
+   DELETE FROM Loans
+   WHERE memberId = o.memberId;
+END;`,
+why:"Bonus: the DELETE FROM Loans fires ReturnTrig (problem 2) for each deleted loan, so the book counts go back up too. One trigger's action can wake another trigger."},
+
+{t:"Department budget",tags:["update","statement-level","undo"],
+s:"Each department has a salary budget. HR often runs one UPDATE that gives a raise to many employees at once. Midway through such a statement a department may go over budget for a moment; that is fine. But if any department is over budget when the statement finishes, the whole statement must be undone.",
+schema:`Emp(eid, name, salary, deptId)
+Dept(deptId, dname, budget)`,
+task:"Write a trigger that undoes a whole salary UPDATE statement if, afterwards, any department's total salary is more than its budget.",
+hint:"\"The whole statement\" and \"when the statement finishes\" mean FOR EACH STATEMENT with OLD TABLE and NEW TABLE. This is the AvgNetWorthTrigger pattern (Example 7.14).",
+ans:`CREATE TRIGGER BudgetTrig
+AFTER UPDATE OF salary ON Emp
+REFERENCING
+   OLD TABLE AS OldStuff
+   NEW TABLE AS NewStuff
+FOR EACH STATEMENT
+WHEN (EXISTS (SELECT * FROM Dept d
+              WHERE d.budget <
+                 (SELECT SUM(e.salary) FROM Emp e
+                  WHERE e.deptId = d.deptId)))
+BEGIN
+   DELETE FROM Emp
+   WHERE (eid, name, salary, deptId) IN NewStuff;
+   INSERT INTO Emp
+      (SELECT * FROM OldStuff);
+END;`,
+why:"A row-level trigger would check after each single employee and could wrongly undo a raise that is fine once the whole statement is done. A statement-level trigger cannot use OLD ROW or NEW ROW, only the tables."},
+
+{t:"Bulk import log",tags:["insert","statement-level"],
+s:"A warehouse loads orders in big batches with INSERT INTO Orders (SELECT ...). For each batch, it wants one log row saying how many orders were added, not one log row per order.",
+schema:`Orders(oid, customer, amount)
+ImportLog(tableName, rowsAdded)`,
+task:"Write a trigger that writes one ImportLog row per INSERT statement on Orders, with the number of rows inserted.",
+hint:"\"One per batch\" means FOR EACH STATEMENT. The set of inserted rows is a NEW TABLE.",
+ans:`CREATE TRIGGER BatchLog
+AFTER INSERT ON Orders
+REFERENCING NEW TABLE AS NewOrders
+FOR EACH STATEMENT
+INSERT INTO ImportLog
+SELECT 'Orders', COUNT(*) FROM NewOrders;`,
+why:"With FOR EACH ROW, a batch of 500 orders would write 500 log rows."},
+
+{t:"Insert through a view",tags:["view","INSTEAD OF"],
+s:"The CS department gets a view of only its own courses. When CS staff insert a course into the view, it should become a CS course in the base table. A plain insert into the view would leave dept as NULL, so the new course would not even appear in the view.",
+schema:`Courses(cid, title, dept, credits)
+CREATE VIEW CSCourses AS
+   SELECT cid, title FROM Courses
+   WHERE dept = 'CS';`,
+task:"Write a trigger so that INSERT INTO CSCourses VALUES('CSC 336', 'Databases') creates a CS course.",
+hint:"A trigger on a view uses INSTEAD OF. Supply the missing dept value yourself.",
+ans:`CREATE TRIGGER CSInsert
+INSTEAD OF INSERT ON CSCourses
+REFERENCING NEW ROW AS n
+FOR EACH ROW
+INSERT INTO Courses(cid, title, dept)
+VALUES(n.cid, n.title, 'CS');`,
+why:"Same idea as ParamountMovies and ViewTrig (lecW12 slide 17). credits stays NULL because it is not in the view."},
+
+{t:"Insert into a join view",tags:["view","INSTEAD OF","BEGIN END"],
+s:"Advisors use a view that joins students with their enrollments. They want to add a (student id, student name, course id) triple to the view in one step, for a student who is not in Students yet.",
+schema:`Students(sid, name, gpa)
+Enrolled(sid, cid)
+CREATE VIEW Roster AS
+   SELECT s.sid, s.name, e.cid
+   FROM Students s, Enrolled e
+   WHERE s.sid = e.sid;`,
+task:"Write an INSTEAD OF trigger that turns an insert into Roster into the right inserts on the base tables.",
+hint:"Like the Synergy view (lecW12 slide 17): split the triple into one insert per base table. Two statements, so BEGIN ... END.",
+ans:`CREATE TRIGGER RosterInsert
+INSTEAD OF INSERT ON Roster
+REFERENCING NEW ROW AS n
+FOR EACH ROW
+BEGIN
+   INSERT INTO Students(sid, name)
+   VALUES(n.sid, n.name);
+   INSERT INTO Enrolled VALUES(n.sid, n.cid);
+END;`,
+why:"gpa is not in the view, so it becomes NULL, just as Sells.price became NULL in the Synergy example. If the student already existed, the first INSERT would break the key on sid; that is why the story says the student is new."}
+];
+
+const X=[
+{t:"Money transfer",tags:["atomicity","ROLLBACK"],
+s:"A banking app moves money between two accounts. If the app crashes after taking money out of the first account but before adding it to the second, the money must not disappear. If the first account does not have enough money, nothing should change.",
+schema:`Accounts(acctNo, owner, balance)`,
+task:"Write the SQL to move $250 from account 1001 to account 2002 as one transaction, and say where ROLLBACK is used.",
+hint:"Both UPDATEs go between START TRANSACTION and COMMIT. The check for enough money decides COMMIT or ROLLBACK.",
+ans:`START TRANSACTION;
+SELECT balance FROM Accounts
+WHERE acctNo = 1001;
+-- if balance < 250: ROLLBACK; and stop
+UPDATE Accounts SET balance = balance - 250
+WHERE acctNo = 1001;
+UPDATE Accounts SET balance = balance + 250
+WHERE acctNo = 2002;
+COMMIT;`,
+why:"Atomicity: both updates or neither. A crash before COMMIT means the changes are undone. If Accounts has CHECK (balance >= 0), the first UPDATE fails by itself and the system can roll back without the program asking (lecW11 slide 12). Durability: once COMMIT returns, the transfer survives a crash."},
+
+{t:"Last seat on a flight",tags:["lost update","SERIALIZABLE"],
+s:"Flight 714 has 1 seat left. Two travel agents, at the same moment, each read seatsLeft = 1, each book a passenger, and each write seatsLeft = 0. Now two people hold the same seat.",
+schema:`Flights(fno, seatsLeft)
+Bookings(fno, passenger)`,
+task:"(a) Name the problem. (b) Write one agent's booking as a transaction that prevents it. (c) Which isolation level?",
+hint:"Both agents read the same old value and the second write hides the first one's effect.",
+ans:`SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+START TRANSACTION;
+SELECT seatsLeft FROM Flights
+WHERE fno = 714;
+-- if seatsLeft = 0: ROLLBACK; and stop
+UPDATE Flights SET seatsLeft = seatsLeft - 1
+WHERE fno = 714;
+INSERT INTO Bookings VALUES(714, 'Rivera');
+COMMIT;`,
+why:"(a) Lost update (like the two-ATM example in lecW11). (b) and (c) SERIALIZABLE: the two bookings must behave as if one ran fully before the other, so the second agent sees seatsLeft = 0 and rolls back. SERIALIZABLE is also the SQL default."},
+
+{t:"End-of-month report",tags:["READ ONLY","phantoms"],
+s:"A manager's report reads the number of accounts, then the total of all balances, then the average. All three numbers must describe the same moment, or the average will not match total divided by count. Tellers keep opening new accounts during the report. The report never changes data.",
+schema:`Accounts(acctNo, owner, balance)`,
+task:"Write the SET TRANSACTION statement for the report and explain why REPEATABLE READ is not enough.",
+hint:"New accounts appearing between reads are phantoms. Which level stops phantoms?",
+ans:`SET TRANSACTION READ ONLY
+   ISOLATION LEVEL SERIALIZABLE;
+START TRANSACTION;
+SELECT COUNT(*) FROM Accounts;
+SELECT SUM(balance) FROM Accounts;
+SELECT AVG(balance) FROM Accounts;
+COMMIT;`,
+why:"REPEATABLE READ keeps rows already read unchanged, but newly inserted rows (phantoms) can still appear in a later read, so COUNT and SUM could come from different sets of accounts. Only SERIALIZABLE stops phantoms. READ ONLY tells the system the report will not write."},
+
+{t:"Live dashboard",tags:["READ UNCOMMITTED"],
+s:"A coffee chain shows a screen in head office with an approximate count of today's orders, refreshed every few seconds. Being a little wrong is fine; being slow is not. The screen never writes.",
+schema:`Orders(oid, store, amount, orderTime)`,
+task:"Pick an isolation level, write the statement, and name the risk you accept.",
+hint:"The weakest level is fastest. What is its default access mode?",
+ans:`SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+SELECT COUNT(*) FROM Orders
+WHERE orderTime >= CURRENT_DATE;`,
+why:"READ UNCOMMITTED allows dirty reads: the screen may count an order that is later rolled back. That is acceptable here. With READ UNCOMMITTED the default is READ ONLY, which is what we want, so no READ WRITE is needed."},
+
+{t:"Menu change while a customer browses",tags:["Sally and Joe"],
+s:"Cafe Lux sells Latte at $4.00 and Mocha at $5.00. The owner replaces the whole menu: (del) deletes all Cafe Lux rows, then (ins) inserts Cold Brew at $6.00, then commits. At the same time a customer's app runs (max) the highest price and then (min) the lowest price. The order is (max)(del)(ins)(min).",
+schema:`Menu(cafe, item, price)`,
+task:"What does the customer see under SERIALIZABLE, READ COMMITTED and REPEATABLE READ? Which result is impossible in the real database?",
+hint:"This is the Sally and Joe example with new numbers.",
+ans:`SERIALIZABLE:     max 5.00, min 4.00  (all before)
+              or  max 6.00, min 6.00  (all after)
+READ COMMITTED:   max 5.00, min 6.00
+REPEATABLE READ:  max 5.00, min 4.00
+                  (min sees 4.00, 5.00 and maybe 6.00)`,
+why:"Under READ COMMITTED the customer sees max 5.00 and min 6.00, so MAX < MIN, which can never be true of one real state of the database. To prevent it, the customer's two reads must be one transaction at SERIALIZABLE."},
+
+{t:"Owner changes their mind",tags:["dirty read","ROLLBACK"],
+s:"Same cafe. The owner runs (del)(ins) but then decides to cancel and issues ROLLBACK. Before the rollback, the customer's app reads the prices.",
+schema:`Menu(cafe, item, price)`,
+task:"(a) What does the customer see if their app uses READ UNCOMMITTED? (b) With READ COMMITTED? (c) What is this problem called?",
+hint:"Which levels let you read data that has not been committed?",
+ans:`(a) READ UNCOMMITTED: max 6.00, min 6.00
+(b) READ COMMITTED:   max 5.00, min 4.00
+(c) Dirty read`,
+why:"Cold Brew at $6.00 never existed in the committed database. If the owner's (del)(ins) is one transaction, its effects are invisible until COMMIT and never seen after ROLLBACK, but only for readers at READ COMMITTED or higher."},
+
+{t:"Swap a class",tags:["atomicity","ROLLBACK"],
+s:"A student wants to drop Physics and add Chemistry. If Chemistry is full, they want to keep their Physics seat. If the drop runs and the add fails, they lose both.",
+schema:`Enrolled(sid, cid)
+Courses(cid, title, capacity)`,
+task:"Write the swap as one transaction for student 77.",
+hint:"Drop and add go in the same transaction. If the add is not allowed, ROLLBACK undoes the drop too.",
+ans:`START TRANSACTION;
+DELETE FROM Enrolled
+WHERE sid = 77 AND cid = 'PHYS101';
+INSERT INTO Enrolled VALUES(77, 'CHEM101');
+-- if CHEM101 is now over capacity: ROLLBACK;
+COMMIT;`,
+why:"Because both changes are in one transaction, ROLLBACK puts the Physics row back. If the CapacityTrig trigger from problem 5 is in place, it removes the Chemistry row by itself; the program should then see the student is not in CHEM101 and ROLLBACK to restore Physics."},
+
+{t:"Name the problem, pick the level",tags:["isolation levels"],
+s:"Three short stories. For each, name the problem and give the weakest isolation level that prevents it.",
+schema:`(a) T1 raises Ann's salary to 90k. T2 reads 90k.
+    T1 then rolls back.
+(b) T2 reads the price of item 5 (= $10). T1 changes it
+    to $12 and commits. T2 reads item 5 again: $12.
+(c) T2 counts orders over $100 (= 8). T1 inserts a new
+    $150 order and commits. T2 counts again: 9.`,
+task:"Answer (a), (b) and (c).",
+hint:"Dirty read, nonrepeatable read, phantom. Use the table in the study guide.",
+ans:`(a) Dirty read          -> READ COMMITTED
+(b) Nonrepeatable read  -> REPEATABLE READ
+(c) Phantom             -> SERIALIZABLE`,
+why:"READ COMMITTED stops dirty reads only. REPEATABLE READ also keeps rows you already read unchanged. Only SERIALIZABLE also stops new rows from appearing."}
+];
+
+const M=[
+{t:"Checkout with low-stock alert",tags:["trigger + transaction"],
+s:"An online store's checkout must (1) insert the order, (2) lower the product's stock, and (3) charge the customer's store credit. All three or none. Separately, whenever any product's stock drops below 5, the warehouse wants a row in Reorder.",
+schema:`Products(pid, name, stock)
+Customers(cid, credit)
+Orders(oid, cid, pid, qty, total)
+Reorder(pid, stock)`,
+task:"Write the trigger for the alert, and the checkout of order 900 (customer 12 buys 2 of product 3 for $40) as a transaction. If the checkout is rolled back, is the Reorder row kept?",
+hint:"The alert is about a value changing: a trigger on UPDATE OF stock. The all-or-none part is a transaction.",
+ans:`CREATE TRIGGER LowStock
+AFTER UPDATE OF stock ON Products
+REFERENCING
+   OLD ROW AS o
+   NEW ROW AS n
+FOR EACH ROW
+WHEN (o.stock >= 5 AND n.stock < 5)
+INSERT INTO Reorder VALUES(n.pid, n.stock);
+
+START TRANSACTION;
+INSERT INTO Orders VALUES(900, 12, 3, 2, 40.00);
+UPDATE Products SET stock = stock - 2
+WHERE pid = 3;
+UPDATE Customers SET credit = credit - 40.00
+WHERE cid = 12;
+-- if stock or credit went below 0: ROLLBACK;
+COMMIT;`,
+why:"The trigger's action happens as part of the UPDATE that woke it, so it is inside the same transaction. If the transaction rolls back, the Reorder row is rolled back too (atomicity covers everything the transaction did)."},
+
+{t:"Which tool?",tags:["decide"],
+s:"For each requirement, say whether you would use a constraint (key, foreign key, CHECK), an assertion, a trigger, or a transaction, and why.",
+schema:`(a) A price can never be negative.
+(b) When a beer is deleted, delete the Sells rows for it.
+(c) When a beer is sold at a new bar, add the bar to
+    Bars if it is missing.
+(d) A transfer must update two accounts together.
+(e) There can never be more bars than drinkers.`,
+task:"Answer (a) to (e).",
+hint:"Constraints and assertions reject bad changes. Triggers do extra work when something happens. Transactions group work so it is all-or-none.",
+ans:`(a) Attribute CHECK: price REAL CHECK (price >= 0)
+(b) Foreign key with ON DELETE CASCADE
+    (a trigger would also work)
+(c) Trigger (like BeerTrig): AFTER INSERT ON Sells
+(d) Transaction: START TRANSACTION ... COMMIT
+(e) Assertion (FewBar), or triggers on Bars/Drinkers`,
+why:"(c) cannot be a constraint because a constraint can only reject the change, not add the missing bar. (e) involves two different relations, so an attribute or tuple CHECK cannot express it."}
+];
+
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const card=(p,i,pre)=>`<article class="pb"><h3><small>${pre}${i+1}</small>${esc(p.t)}</h3>
+<div>${p.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+<p>${esc(p.s)}</p>
+<pre>${esc(p.schema)}</pre>
+<p class="task">${esc(p.task)}</p>
+<details><summary>Hint</summary><div class="b">${esc(p.hint)}</div></details>
+<details class="ma"><summary>Model answer</summary><div class="b"><pre>${esc(p.ans)}</pre><p>${esc(p.why)}</p></div></details>
+</article>`;
+document.getElementById('trigL').innerHTML=T.map((p,i)=>card(p,i,'Trigger ')).join('');
+document.getElementById('transL').innerHTML=X.map((p,i)=>card(p,i,'Transaction ')).join('');
+document.getElementById('mixedL').innerHTML=M.map((p,i)=>card(p,i,'Mixed ')).join('');
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-open],[data-close]');if(!b)return;
+  const id=b.dataset.open||b.dataset.close;
+  document.querySelectorAll('#'+id+' details').forEach(d=>d.open=!!b.dataset.open);
+});
+}
+</script>
+</body>
+</html>
