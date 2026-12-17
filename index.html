@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSC 336 final study guide</title>
+<meta name="claude:search" content="A study guide for a database systems final exam covering SQL, constraints, triggers, transactions, views, indexes and authorization. It has annotated trigger syntax, isolation level tables, practice writing questions with model answers, and clickable multiple choice and true/false questions that show the answer and reason. Looks like a clean technical reference sheet with orange highlights.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#ffffff,#1d1f22);--ink:light-dark(#111214,#ecedef);--mute:light-dark(#55585e,#a3a7ad);--line:light-dark(#cfd1d5,#33363b);--acc:#ff4f00;--accsoft:light-dark(#ffe3d6,#3a2014);--ok:light-dark(#0b7a3e,#4fd18b);--okbg:light-dark(#dff5e8,#143322);--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fbe1df,#3a1a18);--code:light-dark(#f4f5f6,#101113)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+main,header .in,nav .in{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:#111214;color:#ecedef;padding:36px 0 30px}
+header h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;font-weight:700}
+header p{margin:0;color:#b9bcc2;max-width:70ch}
+header b{color:#fff}
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;margin-top:28px;align-items:start}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.anat{background:#1d1f22;border-radius:10px;padding:18px 18px 14px;border:1px solid #33363b}
+.anat h2{font-size:15px;margin:0 0 12px;color:#b9bcc2;font-weight:500}
+.ar{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;padding:6px 0;border-top:1px solid #2b2e33}
+.ar:first-of-type{border-top:0}
+.ar code{font:14px/1.5 "Geist Mono",monospace;color:#fff;white-space:pre-wrap}
+.ar span{font-size:13.5px;color:#b9bcc2;line-height:1.4}
+.ar span b{color:var(--acc);font-weight:500}
+@media(max-width:520px){.ar{grid-template-columns:minmax(0,1fr);gap:2px}}
+.first{display:grid;gap:10px}
+.first div{background:#1d1f22;border:1px solid #33363b;border-radius:10px;padding:14px 16px}
+.first strong{display:block;color:#fff;font-size:15px}
+.first span{color:#b9bcc2;font-size:14px}
+.first .n{color:var(--acc);font-weight:700;margin-right:6px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .in{display:flex;gap:6px;overflow-x:auto;padding-block:8px}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:9px 14px;border-radius:999px;font-weight:500;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--accsoft);outline:none}
+section{padding:40px 0 10px}
+h2.s{font-size:clamp(28px,3.6vw,40px);line-height:1.05;margin:0 0 6px}
+.lede{color:var(--mute);margin:0 0 24px;max-width:75ch}
+h3{font-size:21px;margin:30px 0 10px;line-height:1.2}
+h4{margin:0 0 6px;font-size:16px}
+p{max-width:78ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font:14px/1.5 "Geist Mono",monospace;margin:8px 0}
+code{font-family:"Geist Mono",monospace;font-size:.92em}
+p code,li code,td code{background:var(--code);padding:1px 5px;border-radius:4px}
+ul{padding-left:20px;margin:6px 0}li{margin:3px 0}
+.key{background:var(--accsoft);border-left:4px solid var(--acc);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0;max-width:85ch}
+table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:14px}
+td.y{color:var(--bad);font-weight:500}td.n{color:var(--ok);font-weight:500}
+details.ans{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:12px 0;padding:0}
+details.ans>summary{cursor:pointer;padding:14px 18px;list-style:none;font-weight:500}
+details.ans>summary::-webkit-details-marker{display:none}
+details.ans>summary::before{content:"+";display:inline-block;width:20px;color:var(--acc);font-weight:700}
+details.ans[open]>summary::before{content:"−"}
+details.ans .q{padding:0 18px 4px 38px;color:var(--ink)}
+details.ans .a{padding:4px 18px 16px 38px;border-top:1px dashed var(--line);margin-top:6px}
+.qhead{font-weight:500}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:999px;background:var(--accsoft);color:var(--ink);margin-left:6px;font-weight:500;vertical-align:1px}
+.mc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+.mc .t{font-weight:500;margin-bottom:10px}
+.mc .t small{color:var(--mute);font-weight:400;margin-right:6px}
+.opts{display:grid;gap:8px}
+.opts button{font:inherit;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;cursor:pointer}
+.opts button:hover:not(:disabled){border-color:var(--acc)}
+.opts button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.opts button.right{background:var(--okbg);border-color:var(--ok)}
+.opts button.wrong{background:var(--badbg);border-color:var(--bad)}
+.opts button:disabled{cursor:default}
+.why{display:none;margin-top:10px;font-size:15px;color:var(--ink);border-left:3px solid var(--acc);padding-left:12px}
+.mc.done .why{display:block}
+.tf .opts{grid-template-columns:repeat(2,minmax(0,1fr));max-width:340px}
+.score{position:sticky;top:58px;z-index:4;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--bg);padding:8px 0}
+.score b{font-size:20px}
+.score button{font:inherit;font-size:14px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.timeline{display:grid;gap:8px}
+.tl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.tl b{font-size:14px}
+.steps{display:flex;flex-wrap:wrap;gap:6px}
+.steps span{font:13px/1.3 "Geist Mono",monospace;padding:5px 8px;border-radius:6px;background:var(--bg);border:1px solid var(--line)}
+.steps span.s{border-color:var(--acc);background:var(--accsoft)}
+@media(max-width:560px){.tl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){main,header .in,nav .in{padding-left:16px;padding-right:16px}header{padding:26px 0 22px}.hero{margin-top:20px;gap:14px}.anat{padding:14px 12px}.card{padding:14px 12px}.card pre{margin-left:-4px;margin-right:-4px}pre{font-size:12.5px;padding:10px;line-height:1.45}.ar code{font-size:13px}details.ans>summary{padding:12px 12px}details.ans .q,details.ans .a{padding-left:12px;padding-right:12px}.mc{padding:14px 12px}section{padding-top:30px}h3{font-size:19px}.score{top:52px}nav a{padding:9px 11px}.tl{padding:10px}}
+footer{padding:30px 16px 50px;color:var(--mute);font-size:14px;max-width:1240px;margin:0 auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="in">
+<h1>CSC 336 final: study guide</h1>
+<p>Thursday Dec 17, 6 pm. <b>Multiple choice + true/false</b> on everything in the syllabus, plus a <b>writing part on triggers (lecW9 slides 53 to 56) and transactions</b>. Everything here comes from your lecture slides (W3, W4, W9, W11, W12, W13). The practice questions are samples I wrote in the style of the slides, not real exam questions.</p>
+<div class="hero">
+<div class="anat">
+<h2>Every trigger you write has this shape (slide 53, PriceTrig)</h2>
+<div class="ar"><code>CREATE TRIGGER PriceTrig</code><span><b>Name.</b> Or <code>CREATE OR REPLACE TRIGGER</code> to change an existing one.</span></div>
+<div class="ar"><code>AFTER UPDATE OF price ON Sells</code><span><b>Event.</b> BEFORE / AFTER / INSTEAD OF (views only) + INSERT / DELETE / UPDATE [OF attr] ON table.</span></div>
+<div class="ar"><code>REFERENCING
+  OLD ROW AS ooo
+  NEW ROW AS nnn</code><span><b>Names.</b> INSERT: NEW only. DELETE: OLD only. UPDATE: both. ROW for row-level, TABLE for sets of tuples.</span></div>
+<div class="ar"><code>FOR EACH ROW</code><span><b>Granularity.</b> Leave it out (or write FOR EACH STATEMENT) for statement-level.</span></div>
+<div class="ar"><code>WHEN (nnn.price &gt; ooo.price + 1.00)</code><span><b>Condition.</b> Any boolean SQL expression. Optional.</span></div>
+<div class="ar"><code>INSERT INTO RipoffBars
+  VALUES(nnn.bar);</code><span><b>Action.</b> SQL modifications. Wrap in BEGIN ... END if more than one statement.</span></div>
+</div>
+<div class="first">
+<div><span class="n">1</span><strong>Trigger writing</strong><span>Memorize the trigger shape in the dark box. Practice the 3 slide examples, then the 8 practice prompts below.</span></div>
+<div><span class="n">2</span><strong>Transaction writing</strong><span>ACID, COMMIT/ROLLBACK, the 4 isolation levels, and what Sally sees for each Sally/Joe interleaving.</span></div>
+<div><span class="n">3</span><strong>MCQ and T/F</strong><span>Read the cheat sheet, then do the 55 multiple choice and 25 true/false questions. Each one shows the reason.</span></div>
+<div><span class="n">!</span><strong>Not on the exam</strong><span>XML/DTD (2.1.4, 2.1.5), deferred constraint checking (7.1.3), rewriting queries to use materialized views (8.5.3), automatic creation of materialized views (8.5.4).</span></div>
+</div>
+</div>
+</div></header>
+
+<nav><div class="in">
+<a href="#triggers">Triggers</a><a href="#transactions">Transactions</a><a href="#cheat">Cheat sheet</a><a href="#mcq">Multiple choice</a><a href="#tf">True / false</a>
+</div></nav>
+
+<main>
+<!-- ================= TRIGGERS ================= -->
+<section id="triggers">
+<h2 class="s">Triggers: the writing part</h2>
+<p class="lede">A trigger is an event-condition-action (ECA) rule. Triggers exist because assertions are powerful but the DBMS cannot tell when to check them, and attribute/tuple CHECKs are checked at known times but are weak. A trigger lets you decide when to check any condition.</p>
+
+<h3>Rules you must get right</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Option</th><th>Choices</th><th>What it means</th></tr></thead>
+<tbody>
+<tr><td>Timing</td><td><code>BEFORE</code>, <code>AFTER</code>, <code>INSTEAD OF</code></td><td>INSTEAD OF only on a view: the action runs in place of the event (used to make a view modifiable).</td></tr>
+<tr><td>Event</td><td><code>INSERT</code>, <code>DELETE</code>, <code>UPDATE</code>, <code>UPDATE OF attr</code></td><td><code>UPDATE OF price ON Sells</code> fires only when price changes.</td></tr>
+<tr><td>Row-level</td><td><code>FOR EACH ROW</code></td><td>Runs once per modified tuple. Can use OLD ROW / NEW ROW.</td></tr>
+<tr><td>Statement-level</td><td>No FOR EACH ROW, or <code>FOR EACH STATEMENT</code></td><td>Runs once per SQL statement, however many tuples change. Cannot use OLD/NEW ROW. Can use OLD/NEW TABLE.</td></tr>
+<tr><td>INSERT event</td><td><code>NEW ROW</code> / <code>NEW TABLE</code></td><td>OLD ROW AS is not allowed.</td></tr>
+<tr><td>DELETE event</td><td><code>OLD ROW</code> / <code>OLD TABLE</code></td><td>NEW ROW AS is not allowed.</td></tr>
+<tr><td>UPDATE event</td><td>OLD and NEW</td><td>OLD = tuple before the update, NEW = tuple after.</td></tr>
+<tr><td>Condition</td><td><code>WHEN (...)</code></td><td>Evaluated on the database as it would be before or after the event (BEFORE vs AFTER), but always before the action takes effect.</td></tr>
+<tr><td>Action</td><td>One statement, or <code>BEGIN ... END;</code></td><td>Queries make no sense here, so actions are modifications (INSERT, DELETE, UPDATE).</td></tr>
+</tbody></table></div>
+<div class="key">Any trigger, row-level or statement-level, may refer to <code>OLD TABLE AS</code> / <code>NEW TABLE AS</code> (the set of old or new tuples). Only row-level triggers may use <code>OLD ROW</code> / <code>NEW ROW</code>.</div>
+
+<h3>The three slide examples (know them line by line)</h3>
+<div class="grid">
+<div class="card"><h4>BeerTrig (slide 44): add unknown beers</h4>
+<pre>CREATE TRIGGER BeerTrig
+AFTER INSERT ON Sells
+REFERENCING NEW ROW AS NewTuple
+FOR EACH ROW
+WHEN (NewTuple.beer NOT IN
+      (SELECT name FROM Beers))
+INSERT INTO Beers(name)
+VALUES(NewTuple.beer);</pre>
+<p>Instead of a foreign key rejecting a Sells tuple with an unknown beer, the trigger adds the beer to Beers with a NULL manufacturer.</p></div>
+<div class="card"><h4>PriceTrig (slide 53): log big price raises</h4>
+<pre>CREATE TRIGGER PriceTrig
+AFTER UPDATE OF price ON Sells
+REFERENCING
+  OLD ROW AS ooo
+  NEW ROW AS nnn
+FOR EACH ROW
+WHEN (nnn.price &gt; ooo.price + 1.00)
+INSERT INTO RipoffBars
+VALUES(nnn.bar);</pre>
+<p>Only price changes wake it. Row-level, because each price change must be checked. If the raise is more than $1, add the bar to RipoffBars.</p></div>
+</div>
+
+<div class="card" style="margin-top:14px"><h4>NetWorthTrigger (Example 7.13, slides 54 to 56): undo a decrease</h4>
+<p>Relation: <code>MovieExec(name, address, cert#, netWorth)</code>. Effect: foil any attempt to lower an executive's net worth.</p>
+<div class="grid">
+<pre>1) CREATE TRIGGER NetWorthTrigger
+2) AFTER UPDATE OF netWorth ON MovieExec
+3) REFERENCING
+4)    OLD ROW AS OldTuple,
+5)    NEW ROW AS NewTuple
+6) FOR EACH ROW
+7) WHEN (OldTuple.netWorth &gt; NewTuple.netWorth)
+8)    UPDATE MovieExec
+9)    SET netWorth = OldTuple.netWorth
+10)   WHERE cert# = NewTuple.cert#;</pre>
+<ul>
+<li><b>Line 1:</b> CREATE TRIGGER and the trigger's name.</li>
+<li><b>Line 2:</b> the event: an update of the netWorth attribute of MovieExec.</li>
+<li><b>Lines 3 to 5:</b> give names to the tuple before the update (OldTuple) and after (NewTuple). They act like tuple variables in a FROM clause.</li>
+<li><b>Line 6:</b> FOR EACH ROW: run once for each updated tuple.</li>
+<li><b>Line 7:</b> condition: act only when the new net worth is lower than the old one.</li>
+<li><b>Lines 8 to 10:</b> action: a normal UPDATE that puts the old net worth back. In principle every MovieExec tuple is considered, but the WHERE on cert# (the key) makes sure only the updated tuple changes.</li>
+</ul>
+</div></div>
+
+<div class="card" style="margin-top:14px"><h4>AvgNetWorthTrigger (Example 7.14, slide 57): statement-level</h4>
+<div class="grid">
+<pre>1) CREATE TRIGGER AvgNetWorthTrigger
+2) AFTER UPDATE OF netWorth ON MovieExec
+3) REFERENCING
+4)    OLD TABLE AS OldStuff,
+5)    NEW TABLE AS NewStuff
+6) FOR EACH STATEMENT
+7) WHEN (500000 &gt; (SELECT AVG(netWorth)
+                  FROM MovieExec))
+8) BEGIN
+9)    DELETE FROM MovieExec
+10)   WHERE (name, address, cert#, netWorth)
+            IN NewStuff;
+11)   INSERT INTO MovieExec
+12)      (SELECT * FROM OldStuff);
+13) END;</pre>
+<ul>
+<li>Goal: the average net worth must not drop below $500,000.</li>
+<li>Why statement-level: one statement can change many tuples, and the average may dip below $500,000 midway and recover by the end. We only reject if it is too low <i>at the end of the statement</i>.</li>
+<li>OldStuff / NewStuff = old and new versions of all updated tuples.</li>
+<li>Line 7: true if the average after the update is under $500,000.</li>
+<li>Lines 9 to 10 delete the new versions; lines 11 to 12 put the old versions back. Two statements, so BEGIN ... END.</li>
+<li>Note: to fully protect the constraint you would also need similar triggers for INSERT and DELETE on MovieExec.</li>
+</ul>
+</div></div>
+
+<h3>Practice prompts (try first, then open the model answer)</h3>
+<p class="lede" style="margin-bottom:6px">Your professor uses the textbook (SQL standard) syntax, so the answers do too.</p>
+
+<details class="ans"><summary>W1. Insert row-level: add unknown bars <span class="tag">like BeerTrig</span></summary>
+<div class="q">Using <code>Sells(bar, beer, price)</code> and <code>Bars(name, addr, license)</code>: when a tuple is inserted into Sells with a bar that is not in Bars, add that bar to Bars (address and license NULL).</div>
+<div class="a"><pre>CREATE TRIGGER BarTrig
+AFTER INSERT ON Sells
+REFERENCING NEW ROW AS NewTuple
+FOR EACH ROW
+WHEN (NewTuple.bar NOT IN (SELECT name FROM Bars))
+INSERT INTO Bars(name)
+VALUES(NewTuple.bar);</pre>
+Insert event, so only NEW ROW. Listing only <code>name</code> in INSERT INTO Bars(name) lets addr and license default to NULL.</div></details>
+
+<details class="ans"><summary>W2. Update row-level: block salary cuts <span class="tag">like 7.13</span></summary>
+<div class="q">Using <code>Emp(ssn, name, salary, dno)</code>: write a trigger that undoes any update that lowers an employee's salary.</div>
+<div class="a"><pre>CREATE TRIGGER NoPayCut
+AFTER UPDATE OF salary ON Emp
+REFERENCING
+   OLD ROW AS OldTuple,
+   NEW ROW AS NewTuple
+FOR EACH ROW
+WHEN (OldTuple.salary &gt; NewTuple.salary)
+   UPDATE Emp
+   SET salary = OldTuple.salary
+   WHERE ssn = NewTuple.ssn;</pre>
+The WHERE on the key (ssn) makes sure only the updated tuple is restored. This is the same pattern as NetWorthTrigger.</div></details>
+
+<details class="ans"><summary>W3. Update row-level with a threshold: log big raises <span class="tag">like PriceTrig</span></summary>
+<div class="q">Using <code>Emp(ssn, name, salary, dno)</code> and <code>BigRaises(ssn, oldSal, newSal)</code>: record every raise of more than 10%.</div>
+<div class="a"><pre>CREATE TRIGGER RaiseTrig
+AFTER UPDATE OF salary ON Emp
+REFERENCING
+   OLD ROW AS o
+   NEW ROW AS n
+FOR EACH ROW
+WHEN (n.salary &gt; 1.10 * o.salary)
+INSERT INTO BigRaises
+VALUES(n.ssn, o.salary, n.salary);</pre></div></details>
+
+<details class="ans"><summary>W4. Delete row-level: archive deleted tuples</summary>
+<div class="q">Using <code>Movies(title, year, length, genre, studioName, producerC#)</code> and <code>OldMovies(title, year)</code>: whenever a movie is deleted, save its title and year in OldMovies.</div>
+<div class="a"><pre>CREATE TRIGGER ArchiveTrig
+AFTER DELETE ON Movies
+REFERENCING OLD ROW AS OldTuple
+FOR EACH ROW
+INSERT INTO OldMovies
+VALUES(OldTuple.title, OldTuple.year);</pre>
+Delete event, so only OLD ROW. No WHEN clause is needed because every deletion should be archived.</div></details>
+
+<details class="ans"><summary>W5. Statement-level: keep the average price at most $5 <span class="tag">like 7.14</span></summary>
+<div class="q">Using <code>Sells(bar, beer, price)</code>: if an update of prices makes the average price in Sells greater than $5.00, undo the whole statement.</div>
+<div class="a"><pre>CREATE TRIGGER AvgPriceTrig
+AFTER UPDATE OF price ON Sells
+REFERENCING
+   OLD TABLE AS OldStuff,
+   NEW TABLE AS NewStuff
+FOR EACH STATEMENT
+WHEN (5.00 &lt; (SELECT AVG(price) FROM Sells))
+BEGIN
+   DELETE FROM Sells
+   WHERE (bar, beer, price) IN NewStuff;
+   INSERT INTO Sells
+      (SELECT * FROM OldStuff);
+END;</pre>
+Statement-level because the average only matters after all tuples in the statement change. Two action statements, so BEGIN ... END.</div></details>
+
+<details class="ans"><summary>W6. INSTEAD OF on a view <span class="tag">W12 slide 17</span></summary>
+<div class="q">View <code>ParamountMovies</code> = <code>SELECT title, year FROM Movies WHERE studioName = 'Paramount'</code>. An insert into this view would put NULL in studioName, so the new movie would not show in the view. Write a trigger so that inserting (title, year) into the view creates a Paramount movie.</div>
+<div class="a"><pre>CREATE TRIGGER ParamountInsert
+INSTEAD OF INSERT ON ParamountMovies
+REFERENCING NEW ROW AS NewRow
+FOR EACH ROW
+INSERT INTO Movies(title, year, studioName)
+VALUES(NewRow.title, NewRow.year, 'Paramount');</pre>
+The slide example (ViewTrig on view Synergy) does the same idea with BEGIN ... END and three INSERTs, one into each of Likes, Sells and Frequents.</div></details>
+
+<details class="ans"><summary>W7. Read and explain a trigger <span class="tag">slide 62</span></summary>
+<div class="q">Explain what this trigger does, line by line.
+<pre>CREATE TRIGGER Total_sal1
+AFTER UPDATE OF Salary ON EMPLOYEE
+REFERENCING OLD ROW AS O, NEW ROW AS N
+FOR EACH ROW
+WHEN (N.Dno IS NOT NULL)
+UPDATE DEPARTMENT
+SET Total_sal = Total_sal + N.Salary - O.Salary
+WHERE Dno = N.Dno;</pre></div>
+<div class="a"><ul>
+<li>Name Total_sal1. Fires after an update of the Salary attribute of EMPLOYEE.</li>
+<li>O = employee tuple before the update, N = after.</li>
+<li>Row-level: runs once for each employee whose salary changed.</li>
+<li>Condition: only if the employee is in a department (Dno is not NULL).</li>
+<li>Action: keep the department's Total_sal attribute correct by adding the difference (new salary minus old salary). WHERE Dno = N.Dno changes only that employee's department.</li>
+</ul></div></details>
+
+<details class="ans"><summary>W8. Find the errors</summary>
+<div class="q"><pre>CREATE TRIGGER BadTrig
+AFTER INSERT ON Sells
+REFERENCING OLD ROW AS o
+WHEN (o.price &gt; 10)
+   DELETE FROM Sells WHERE bar = o.bar;
+   INSERT INTO Log VALUES(o.bar);</pre></div>
+<div class="a"><ol>
+<li>An INSERT event has no old row: use <code>NEW ROW AS n</code>.</li>
+<li>No <code>FOR EACH ROW</code>, so it is statement-level, which cannot refer to a ROW. Add FOR EACH ROW.</li>
+<li>Two action statements need <code>BEGIN ... END;</code>.</li>
+</ol></div></details>
+</section>
+
+<!-- ================= TRANSACTIONS ================= -->
+<section id="transactions">
+<h2 class="s">Transactions: the writing part</h2>
+<p class="lede">A transaction is one or more database operations that must run atomically: all or none. By default SQL runs transactions in a serializable way: as if run one at a time, with no overlap.</p>
+
+<div class="grid">
+<div class="card"><h4>ACID</h4><ul>
+<li><b>Atomic:</b> the whole transaction or none of it is done.</li>
+<li><b>Consistent:</b> database constraints are preserved.</li>
+<li><b>Isolated:</b> it looks to the user as if only one process runs at a time. Other transactions do not interfere.</li>
+<li><b>Durable:</b> effects survive a crash.</li></ul></div>
+<div class="card"><h4>SQL statements</h4><ul>
+<li><code>START TRANSACTION</code> begins one.</li>
+<li><code>COMMIT</code> ends it successfully. Changes become permanent.</li>
+<li><code>ROLLBACK</code> ends it by aborting. No effect on the database. Errors such as division by 0 or a constraint violation can also cause a rollback without the programmer asking.</li>
+<li><code>SET TRANSACTION READ ONLY;</code> (default is READ WRITE).</li>
+<li><code>SET TRANSACTION ISOLATION LEVEL X;</code></li></ul></div>
+<div class="card"><h4>Words to know</h4><ul>
+<li><b>Dirty data:</b> written by a transaction that has not committed yet. <b>Dirty read:</b> reading it. Risk: the writer may abort.</li>
+<li><b>Nonrepeatable read:</b> reading again shows data that another transaction updated or deleted.</li>
+<li><b>Phantom:</b> reading again shows new tuples another transaction inserted.</li>
+<li><b>Lost update:</b> two transactions update the same item and one write is overwritten (the two-ATM example).</li>
+<li><b>Incorrect summary:</b> an aggregate reads some values before and some after another transaction's updates.</li></ul></div>
+</div>
+
+<h3>The four isolation levels</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Level</th><th>Dirty read</th><th>Nonrepeatable read</th><th>Phantom</th></tr></thead>
+<tbody>
+<tr><td><code>READ UNCOMMITTED</code></td><td class="y">possible</td><td class="y">possible</td><td class="y">possible</td></tr>
+<tr><td><code>READ COMMITTED</code></td><td class="n">no</td><td class="y">possible</td><td class="y">possible</td></tr>
+<tr><td><code>REPEATABLE READ</code></td><td class="n">no</td><td class="n">no</td><td class="y">possible</td></tr>
+<tr><td><code>SERIALIZABLE</code></td><td class="n">no</td><td class="n">no</td><td class="n">no</td></tr>
+</tbody></table></div>
+<div class="key">
+<b>Three facts that get tested:</b><br>
+1. Only SERIALIZABLE gives true ACID transactions.<br>
+2. Your isolation level is a personal choice: it changes only how <i>you</i> see the database, not how others see it. If Joe runs SERIALIZABLE but Sally does not, Sally can still see Joe in the middle (for example, no prices at all for Joe's Bar).<br>
+3. With READ UNCOMMITTED the default becomes READ ONLY. To write as well, say so: <code>SET TRANSACTION READ WRITE ISOLATION LEVEL READ UNCOMMITTED;</code>. For READ COMMITTED and REPEATABLE READ the default stays READ WRITE, and you may add READ ONLY.
+</div>
+
+<h3>The Sally and Joe example (slides 15 to 37)</h3>
+<p>Joe's Bar sells Bud at $2.50 and Miller at $3.00. <b>Sally</b> runs <code>(max)</code> then <code>(min)</code> on Joe's prices. <b>Joe</b> runs <code>(del)</code> (delete all his Sells tuples) then <code>(ins)</code> (insert Heineken at $3.50). Order inside each person is fixed; the two may interleave.</p>
+<p><b>Interleaving (max)(del)(ins)(min), Joe commits:</b></p>
+<div class="timeline">
+<div class="tl"><b>No transactions</b><div class="steps"><span class="s">max = 3.00</span><span>del</span><span>ins</span><span class="s">min = 3.50</span><span>MAX &lt; MIN!</span></div></div>
+<div class="tl"><b>SERIALIZABLE</b><div class="steps"><span class="s">Sally sees all before Joe (3.00, 2.50) or all after (3.50, 3.50)</span><span>never the middle</span></div></div>
+<div class="tl"><b>READ COMMITTED</b><div class="steps"><span class="s">max = 3.00</span><span>del</span><span>ins, commit</span><span class="s">min = 3.50</span><span>MAX &lt; MIN is allowed</span></div></div>
+<div class="tl"><b>REPEATABLE READ</b><div class="steps"><span class="s">max = 3.00</span><span>del</span><span>ins</span><span class="s">min = 2.50</span><span>min sees {2.50, 3.00, 3.50}: old tuples must stay visible, new one may appear</span></div></div>
+<div class="tl"><b>READ UNCOMMITTED</b><div class="steps"><span>del</span><span>ins</span><span class="s">max = 3.50</span><span class="s">min = 3.50</span><span>Joe ROLLBACK</span><span>Sally saw 3.50, a value that never really existed</span></div></div>
+</div>
+
+<h3>Practice prompts</h3>
+<details class="ans"><summary>T1. Define ACID with an example</summary>
+<div class="q">Explain each ACID property using a transfer of $100 from account A to account B.</div>
+<div class="a"><ul>
+<li><b>Atomic:</b> both the withdrawal from A and the deposit to B happen, or neither does. A crash between them must not leave $100 missing.</li>
+<li><b>Consistent:</b> constraints hold before and after, for example balance &gt;= 0 and the total money stays the same.</li>
+<li><b>Isolated:</b> another transaction that sums all balances sees the state before or after the transfer, never in the middle.</li>
+<li><b>Durable:</b> once COMMIT returns, the transfer survives a crash.</li>
+</ul></div></details>
+
+<details class="ans"><summary>T2. Write the transaction</summary>
+<div class="q">Using <code>Accounts(acctNo, balance)</code>, write SQL that moves $100 from account 123 to account 456 as one transaction. Explain what happens if account 123 does not have enough money.</div>
+<div class="a"><pre>START TRANSACTION;
+UPDATE Accounts SET balance = balance - 100
+WHERE acctNo = 123;
+UPDATE Accounts SET balance = balance + 100
+WHERE acctNo = 456;
+COMMIT;</pre>
+If the balance would go below 0, the program issues <code>ROLLBACK</code> instead of COMMIT, and neither update has any effect. If the table has <code>CHECK (balance &gt;= 0)</code>, the first UPDATE violates it, and the system can roll back by itself (slide 12: a constraint violation can cause rollback). Grouping both updates in one transaction is what gives atomicity: you can never lose the $100 halfway.</div></details>
+
+<details class="ans"><summary>T3. What does Sally see?</summary>
+<div class="q">Order of steps: (max)(del)(ins)(min), Joe commits. Give Sally's results under SERIALIZABLE, READ COMMITTED and REPEATABLE READ.</div>
+<div class="a"><ul>
+<li><b>SERIALIZABLE:</b> as if Sally ran fully before Joe (max 3.00, min 2.50) or fully after (max 3.50, min 3.50). Never the mixed result.</li>
+<li><b>READ COMMITTED:</b> max 3.00, min 3.50. She sees only committed data, but not the same data each time, so MAX &lt; MIN.</li>
+<li><b>REPEATABLE READ:</b> max 3.00, min 2.50. The second read must still see 2.50 and 3.00 (seen the first time) and may also see the inserted 3.50 (a phantom).</li>
+</ul></div></details>
+
+<details class="ans"><summary>T4. The rollback problem</summary>
+<div class="q">Joe runs (del)(ins) without a transaction, then decides to ROLLBACK. Sally runs (max)(min) after (ins) but before the rollback. What goes wrong, and how do transactions fix it?</div>
+<div class="a">Sally sees max = min = 3.50, a value that never existed in the committed database. Fix: Joe runs (del)(ins) as a transaction. Its effects cannot be seen by others until COMMIT; if it does ROLLBACK, its effects are never seen. Then Sally sees 3.00 and 2.50. (If Sally herself chooses READ UNCOMMITTED, she can still see the dirty 3.50.)</div></details>
+
+<details class="ans"><summary>T5. Write the SET TRANSACTION statements</summary>
+<div class="q">(a) A transaction that only reads and must be fully isolated. (b) A transaction that writes and accepts dirty reads. (c) A read-write transaction at read committed.</div>
+<div class="a"><pre>(a) SET TRANSACTION READ ONLY
+    ISOLATION LEVEL SERIALIZABLE;
+(b) SET TRANSACTION READ WRITE
+    ISOLATION LEVEL READ UNCOMMITTED;
+(c) SET TRANSACTION ISOLATION LEVEL READ COMMITTED;</pre>
+In (b), READ WRITE is required because READ UNCOMMITTED otherwise defaults to READ ONLY. In (c), READ WRITE is already the default.</div></details>
+
+<details class="ans"><summary>T6. Lost update</summary>
+<div class="q">You and your partner each take $100 from the same account at two ATMs at about the same time. The balance is $500. Show how an update can get lost.</div>
+<div class="a"><pre>T1: read(balance)        -- 500
+T2: read(balance)        -- 500
+T1: write(balance = 400)
+T2: write(balance = 400) -- T1's write is lost</pre>
+$200 was taken, but the balance shows $400. If each withdrawal is a serializable transaction, the result must equal running them one after the other: $300.</div></details>
+
+<details class="ans"><summary>T7. Conflicting operations</summary>
+<div class="q">Schedule: r1(X), r2(X), w1(X), r2(Y), w2(X). Which pairs conflict?</div>
+<div class="a">Two operations conflict when they are in <b>different transactions</b>, use the <b>same item</b>, and <b>at least one is a write</b>.
+<ul><li>r2(X) and w1(X): read-write conflict.</li>
+<li>r1(X) and w2(X): read-write conflict.</li>
+<li>w1(X) and w2(X): write-write conflict.</li>
+<li>r1(X), r2(X): no conflict (both reads). r2(Y): no other operation uses Y.</li></ul>
+A serial schedule runs T1 fully then T2 (or the reverse). A serializable schedule gives the same result as some serial schedule, and is considered correct.</div></details>
+
+<details class="ans"><summary>T8. Transaction states</summary>
+<div class="q">Name the states a transaction passes through.</div>
+<div class="a">Active (doing reads and writes) → partially committed (after its last operation) → committed. From active or partially committed it can go to failed (abort). Committed and failed both lead to terminated. The system tracks BEGIN_TRANSACTION, READ/WRITE, END_TRANSACTION, COMMIT_TRANSACTION and ROLLBACK (ABORT).</div></details>
+</section>
+
+<!-- ================= CHEAT SHEET ================= -->
+<section id="cheat">
+<h2 class="s">Cheat sheet for the MCQ part</h2>
+<p class="lede">One card per syllabus topic. Running examples: <code>Beers(name, manf)</code>, <code>Bars(name, addr, license)</code>, <code>Drinkers(name, addr, phone)</code>, <code>Likes(drinker, beer)</code>, <code>Sells(bar, beer, price)</code>, <code>Frequents(drinker, bar)</code>.</p>
+<div class="grid">
+<div class="card"><h4>Data model and schema (1.1, 2.1 to 2.3)</h4><ul>
+<li>A data model has: structure of the data, operations on the data, constraints on the data.</li>
+<li>Relation = table; attribute = column; tuple = row. Schema = name + attributes (+ types); instance = the current set of tuples.</li>
+<li>Order of tuples and of attributes does not matter.</li>
+<li>Each attribute has a domain (type): <code>CHAR(n)</code> fixed length, <code>VARCHAR(n)</code> up to n, <code>INT</code>, <code>REAL</code>, <code>DATE</code>, etc.</li>
+<li><code>CREATE TABLE</code>, <code>DROP TABLE</code>, <code>ALTER TABLE ... ADD / DROP</code>, <code>DEFAULT</code>.</li></ul></div>
+<div class="card"><h4>Keys</h4><ul>
+<li>Only one PRIMARY KEY per relation; many UNIQUE allowed.</li>
+<li>PRIMARY KEY attributes can never be NULL. UNIQUE attributes may be NULL, and several tuples may have NULL.</li>
+<li>Multi-attribute key: <code>PRIMARY KEY (bar, beer)</code> as a schema element.</li>
+<li>Entity integrity: PK value is not NULL.</li></ul></div>
+<div class="card"><h4>Select-from-where</h4><ul>
+<li><code>SELECT *</code>, renaming <code>AS</code>, expressions <code>price*114 AS priceInYen</code>, constants.</li>
+<li>Strings use single quotes; <code>'Joe''s Bar'</code> escapes a quote.</li>
+<li><code>LIKE</code>: <code>%</code> = any string, <code>_</code> = any one character.</li>
+<li><code>ORDER BY attr [ASC|DESC]</code>.</li>
+<li>Any comparison with NULL gives UNKNOWN. WHERE keeps a tuple only if the condition is TRUE.</li>
+<li>3-valued logic: TRUE = 1, FALSE = 0, UNKNOWN = ½. AND = min, OR = max, NOT x = 1 − x.</li>
+<li>Use <code>IS NULL</code> / <code>IS NOT NULL</code>, never <code>= NULL</code>.</li></ul></div>
+<div class="card"><h4>Multi-relation queries and joins</h4><ul>
+<li>FROM R, S = product; join condition goes in WHERE.</li>
+<li>Self-join: same table twice with tuple variables <code>Beers b1, Beers b2</code>; use <code>b1.name &lt; b2.name</code> to avoid duplicate pairs.</li>
+<li><code>R CROSS JOIN S</code> = product. <code>R JOIN S ON cond</code> = theta join.</li>
+<li><code>R NATURAL JOIN S</code>: equates same-name attributes, keeps one copy.</li>
+<li>Outer join adds dangling tuples padded with NULL: <code>LEFT</code>, <code>RIGHT</code>, <code>FULL</code> <code>OUTER JOIN</code>.</li></ul></div>
+<div class="card"><h4>Subqueries</h4><ul>
+<li>Single-tuple subquery used as a value: run-time error if it returns no tuple or more than one.</li>
+<li><code>x IN (subq)</code> / <code>NOT IN</code>.</li>
+<li><code>EXISTS (subq)</code>: true if the result is not empty. Often correlated (refers to the outer tuple).</li>
+<li><code>x = ANY (subq)</code>: true if x equals at least one. <code>x &gt;= ALL (subq)</code>: no value is bigger than x. <code>x &lt;&gt; ALL</code> = NOT IN.</li>
+<li>Subqueries may be in FROM (needs a tuple variable name).</li></ul></div>
+<div class="card"><h4>Set and bag operations</h4><ul>
+<li>SELECT-FROM-WHERE uses bag semantics (keeps duplicates). <code>SELECT DISTINCT</code> removes them.</li>
+<li><code>UNION</code>, <code>INTERSECT</code>, <code>EXCEPT</code> use set semantics by default (remove duplicates).</li>
+<li>Add <code>ALL</code> for bags: R = {1,1,2}, S = {1,3}: <code>UNION ALL</code> = {1,1,1,2,3}, <code>EXCEPT ALL</code> = {1,2}, <code>INTERSECT ALL</code> = {1}.</li>
+<li>Why bags by default: efficiency. Removing duplicates needs sorting.</li></ul></div>
+<div class="card"><h4>Aggregation, GROUP BY, HAVING</h4><ul>
+<li><code>SUM, AVG, COUNT, MIN, MAX</code>; <code>COUNT(DISTINCT beer)</code>.</li>
+<li>NULLs are ignored in aggregation. <code>COUNT(*)</code> counts all tuples; <code>COUNT(price)</code> counts non-NULL prices. If there are no non-NULL values, SUM/AVG/MIN/MAX give NULL and COUNT gives 0.</li>
+<li>With aggregation, every SELECT element must be aggregated or in GROUP BY. <code>SELECT bar, MIN(price) FROM Sells WHERE beer='Bud'</code> is illegal.</li>
+<li>HAVING filters groups. Outside subqueries, HAVING may use only grouping attributes or aggregates.</li>
+<li>Order: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY.</li></ul></div>
+<div class="card"><h4>Insert, delete, update</h4><ul>
+<li><code>INSERT INTO Likes VALUES(...)</code>; listing attributes lets the others take default or NULL.</li>
+<li><code>INSERT INTO R (subquery)</code> inserts many tuples.</li>
+<li><code>DELETE FROM Likes;</code> deletes all tuples; the table still exists.</li>
+<li>Deletion runs in two stages: mark every tuple that meets WHERE, then delete them. So deleting beers made by a manufacturer that makes another beer removes both Bud and Bud Lite.</li>
+<li><code>UPDATE R SET ... WHERE ...</code> can change many tuples.</li></ul></div>
+<div class="card"><h4>Foreign keys</h4><ul>
+<li><code>beer CHAR(20) REFERENCES Beers(name)</code> or <code>FOREIGN KEY(beer) REFERENCES Beers(name)</code>.</li>
+<li>Referenced attributes must be PRIMARY KEY or UNIQUE.</li>
+<li>A FK value must exist in the referenced table or be NULL.</li>
+<li>Insert/update to Sells with an unknown beer: always rejected.</li>
+<li>Delete/update in Beers: default reject; or <code>CASCADE</code> (do the same to Sells); or <code>SET NULL</code>.</li>
+<li><code>ON DELETE SET NULL ON UPDATE CASCADE</code>: chosen separately for delete and update.</li></ul></div>
+<div class="card"><h4>CHECK constraints</h4><ul>
+<li>Attribute-based: <code>price REAL CHECK (price &lt;= 5.00)</code>. Checked only when that attribute is inserted or updated. Other relations only in a subquery.</li>
+<li><code>CHECK (beer IN (SELECT name FROM Beers))</code> is not checked when a beer is deleted from Beers (unlike a foreign key).</li>
+<li>Tuple-based: <code>CHECK (bar = 'Joe''s Bar' OR price &lt;= 5.00)</code> as a schema element. Checked on insert or update of the tuple. Needed when the condition uses 2+ attributes; checked more often.</li>
+<li>Both are invisible to changes in other relations.</li>
+<li>Naming: <code>CONSTRAINT name CHECK (...)</code>; <code>ALTER TABLE R ADD CONSTRAINT ... / DROP CONSTRAINT name</code>.</li>
+<li><code>NOT NULL</code>, <code>DEFAULT value</code>.</li></ul></div>
+<div class="card"><h4>Assertions</h4><ul>
+<li><code>CREATE ASSERTION name CHECK (condition);</code> <code>DROP ASSERTION name;</code></li>
+<li>Schema elements, like relations and views. The condition may use any relation.</li>
+<li>Must be true when created and stay true; any modification that makes it false is rejected.</li>
+<li>Timing: in principle checked after every modification of any relation. A clever system checks only after changes that could break it (FewBar: no change to Beers and no insertion into Drinkers can break it).</li></ul></div>
+<div class="card"><h4>Views</h4><ul>
+<li><code>CREATE [MATERIALIZED] VIEW name AS query;</code> Default is virtual (not stored). <code>DROP VIEW name;</code></li>
+<li>Query a view like a table. Rename attributes: <code>CREATE VIEW V(a, b) AS ...</code>.</li>
+<li>Updatable view: SELECT (not DISTINCT) from one relation R; WHERE does not use R in a subquery; SELECT list has enough attributes to fill the rest with NULL or default.</li>
+<li>Insert into view → insert into R with only the view's attributes. Delete/update on view → WHERE of the view is ANDed in.</li>
+<li>Views with aggregates or joins: usually not updatable. <code>WITH CHECK OPTION</code> keeps updated tuples inside the view.</li>
+<li>INSTEAD OF trigger: makes any view modifiable.</li>
+<li>Views give access control: grant SELECT on a view, not the base table.</li></ul></div>
+<div class="card"><h4>Materialized views</h4><ul>
+<li>Stored like a table; faster queries; must be kept up to date when base tables change.</li>
+<li>Maintenance: <b>immediate</b> (as soon as base changes), <b>lazy</b> (when queried), <b>periodic</b> (may be out of date, e.g. data warehouse nightly, class mailing list 4 times a day).</li>
+<li>Incremental update: change only affected tuples; updates to attributes not in the view query need no work.</li></ul></div>
+<div class="card"><h4>Indexes</h4><ul>
+<li>Data structure that speeds finding tuples with given values of some attributes. In a DBMS, usually a B-tree.</li>
+<li><code>CREATE INDEX BeerInd ON Beers(manf);</code> <code>CREATE INDEX SellInd ON Sells(bar, beer);</code> <code>DROP INDEX BeerInd;</code> (no SQL standard).</li>
+<li>Index key need not be the relation's key. An index on a key returns 0 or 1 tuple.</li>
+<li>Pro: faster queries that use it. Con: every modification of the relation must also update the index.</li>
+<li>Tuning advisor: takes a workload, tries candidate indexes with the query optimizer, suggests or creates the cheapest set.</li></ul></div>
+<div class="card"><h4>Index cost example (StarsIn, 8.14)</h4>
+<div class="scroll"><table>
+<thead><tr><th>Action</th><th>None</th><th>Star idx</th><th>Movie idx</th><th>Both</th></tr></thead>
+<tbody>
+<tr><td>Q1 (given star)</td><td>10</td><td>4</td><td>10</td><td>4</td></tr>
+<tr><td>Q2 (given movie)</td><td>10</td><td>10</td><td>4</td><td>4</td></tr>
+<tr><td>Insert</td><td>2</td><td>4</td><td>4</td><td>6</td></tr>
+<tr><td>Average</td><td>2+8p₁+8p₂</td><td>4+6p₂</td><td>4+6p₁</td><td>6−2p₁−2p₂</td></tr>
+</tbody></table></div>
+<p style="font-size:14px;color:var(--mute);margin:8px 0 0">p₁, p₂ = fraction of Q1, Q2; insert fraction = 1 − p₁ − p₂. Index use = 1 page read; reading 3 tuples = 3; insert = read + write data page, plus read + write per index.</p></div>
+<div class="card"><h4>Authorization</h4><ul>
+<li>Privileges: SELECT, INSERT, DELETE, UPDATE (INSERT and UPDATE can be on one attribute), and others such as REFERENCES and TRIGGER. Nine in all.</li>
+<li>The creator (owner) has all privileges. <code>PUBLIC</code> = every user.</li>
+<li><code>GRANT SELECT, UPDATE(price) ON Sells TO sally [WITH GRANT OPTION];</code></li>
+<li><code>REVOKE ... FROM ... CASCADE</code>: grants made by the revokee also go. <code>RESTRICT</code>: fails if the privilege was passed on.</li>
+<li><code>REVOKE GRANT OPTION FOR ...</code>: keeps the privilege, removes the option.</li>
+<li>Revoking a general privilege (INSERT) does not revoke a separately granted special one (INSERT(A)).</li>
+<li>Grant diagram: node = user + privilege; <code>*</code> = with grant option; <code>**</code> = owner. A user keeps a privilege while a path from a ** node exists. Nodes with no such path are deleted.</li></ul></div>
+</div>
+</section>
+
+<!-- ================= MCQ ================= -->
+<section id="mcq">
+<h2 class="s">Multiple choice</h2>
+<p class="lede">Click an answer. It marks right or wrong and shows the reason.</p>
+<div class="score"><span>Score: <b id="mcs">0 / 0</b></span><button id="mcr" type="button">Reset</button></div>
+<div id="mcl"></div>
+</section>
+
+<section id="tf">
+<h2 class="s">True / false</h2>
+<div class="score"><span>Score: <b id="tfs">0 / 0</b></span><button id="tfr" type="button">Reset</button></div>
+<div id="tfl"></div>
+</section>
+</main>
+
+<footer>Built from the course slides (lecW3, W4, W9, W11, W12, W13) and the final syllabus. Practice questions and model answers are samples, not real exam questions. Gradiance homework sets 2A, 6A, 6C to 6H, 7, 8 and 10C are also listed in the syllabus as study material.</footer>
+
+<script>
+{
+const MC=[
+["Data model","A data model consists of:",["Tables, rows and columns only","Structure of the data, operations on the data, and constraints on the data","A DBMS and a query language","Keys and foreign keys"],1,"Ullman 2.1: a data model describes the structure, the operations and the constraints."],
+["Keys","Which is true of PRIMARY KEY and UNIQUE?",["A relation can have several PRIMARY KEYs","UNIQUE attributes may be NULL; PRIMARY KEY attributes may not","UNIQUE attributes can never be NULL","Both allow NULL"],1,"One PRIMARY KEY per relation, never NULL. UNIQUE may appear many times and allows NULLs (even several)."],
+["NULL","Sells has the tuple ('Joe''s Bar', 'Bud', NULL). What does <code>SELECT bar FROM Sells WHERE price &lt; 2.00 OR price &gt;= 2.00</code> return for it?",["Joe's Bar is returned","Nothing: the condition is UNKNOWN","A run-time error","Joe's Bar with a warning"],1,"Each comparison with NULL is UNKNOWN; UNKNOWN OR UNKNOWN = UNKNOWN. WHERE keeps only TRUE."],
+["NULL","What is <code>UNKNOWN AND TRUE</code>?",["TRUE","FALSE","UNKNOWN","Error"],2,"AND = min(½, 1) = ½ = UNKNOWN."],
+["NULL","What is <code>UNKNOWN OR TRUE</code>?",["TRUE","FALSE","UNKNOWN","Error"],0,"OR = max(½, 1) = 1 = TRUE."],
+["LIKE","Which string matches <code>LIKE 'B_d%'</code>?",["'Bd'","'Bud Lite'","'Bread'","'Buzz'"],1,"B, then exactly one character (u), then d, then any string (' Lite')."],
+["Bags","Default semantics in SQL:",["SELECT-FROM-WHERE and UNION both use sets","SELECT-FROM-WHERE uses bags; UNION, INTERSECT, EXCEPT use sets","SELECT-FROM-WHERE uses sets; UNION uses bags","Both use bags"],1,"SFW keeps duplicates (efficiency). Set operators remove them unless you add ALL."],
+["Bags","R(A) = {1, 1, 2} and S(A) = {1, 3}. What is <code>R EXCEPT ALL S</code>?",["{2}","{1, 2}","{1, 1, 2}","{ }"],1,"Bag difference: one 1 is removed for the one 1 in S, leaving {1, 2}."],
+["Bags","Same R and S. How many tuples are in <code>R UNION ALL S</code>?",["3","4","5","2"],2,"Bag union adds counts: {1,1,1,2,3} = 5 tuples."],
+["Subqueries","A subquery used as a single value (<code>price = (SELECT ...)</code>) returns two tuples. What happens?",["The first tuple is used","The comparison is UNKNOWN","A run-time error","Both values are compared"],2,"Slides: a run-time error occurs if there is no tuple or more than one tuple."],
+["Subqueries","<code>x &gt;= ALL (subquery)</code> is true when:",["x is greater than or equal to at least one value","No value in the subquery result is larger than x","x is in the subquery result","Only when the subquery is empty"],1,"ALL means compare to every tuple. (It is also true if the subquery is empty.)"],
+["Subqueries","<code>x &lt;&gt; ALL (subquery)</code> means the same as:",["x IN (subquery)","x NOT IN (subquery)","EXISTS (subquery)","x = ANY (subquery)"],1,"x is not equal to every value, so x is not in the result."],
+["Subqueries","<code>EXISTS (subquery)</code> is true when:",["The subquery returns exactly one tuple","The subquery result is not empty","The subquery has no NULLs","The outer tuple appears in the result"],1,"EXISTS tests for a non-empty result."],
+["Joins","R(A, B) NATURAL JOIN S(B, C) has which schema?",["(A, B, B, C)","(A, B, C)","(A, C)","(R.B, S.B)"],1,"Natural join equates attributes with the same name and keeps one copy."],
+["Joins","<code>R NATURAL LEFT OUTER JOIN S</code> contains:",["Only matching tuples","Matching tuples plus R's dangling tuples padded with NULL","Matching tuples plus S's dangling tuples padded with NULL","Every pair of R and S tuples"],1,"LEFT keeps dangling tuples of the left relation, padded with NULL."],
+["Aggregation","Joe's Bar has 5 Sells tuples; one has price NULL. What are <code>COUNT(*)</code> and <code>COUNT(price)</code>?",["5 and 5","4 and 4","5 and 4","4 and 5"],2,"NULLs are ignored by aggregates on an attribute, but COUNT(*) counts tuples."],
+["GROUP BY","Why is <code>SELECT bar, beer, AVG(price) FROM Sells GROUP BY bar</code> illegal?",["AVG cannot be used with GROUP BY","beer is neither aggregated nor a grouping attribute","bar must be aggregated","GROUP BY needs HAVING"],1,"Every SELECT element must be aggregated or in GROUP BY."],
+["HAVING","HAVING differs from WHERE because HAVING:",["Runs before FROM","Filters groups after grouping","Cannot use aggregates","Filters single tuples before grouping"],1,"WHERE filters tuples; HAVING filters groups and can use aggregates."],
+["Delete","Anheuser-Busch makes only Bud and Bud Lite. <code>DELETE FROM Beers b WHERE EXISTS (SELECT name FROM Beers WHERE manf = b.manf AND name &lt;&gt; b.name)</code> deletes:",["Only Bud","Only Bud Lite","Both Bud and Bud Lite","Neither"],2,"Deletion is two-stage: first mark all tuples whose condition is true, then delete. Both are marked."],
+["Delete","<code>DELETE FROM Likes;</code> does what?",["Drops the Likes table","Deletes every tuple; the table remains","Is a syntax error without WHERE","Deletes only NULL tuples"],1,"No WHERE means every tuple. The schema stays."],
+["FK","The attributes a foreign key references must be:",["Any attributes","Declared PRIMARY KEY or UNIQUE","NOT NULL only","Indexed"],1,"Slide 11: referenced attributes must be PRIMARY KEY or UNIQUE."],
+["FK","Sells.beer references Beers.name with <code>ON DELETE SET NULL ON UPDATE CASCADE</code>. You run <code>UPDATE Beers SET name='Budweiser' WHERE name='Bud'</code>. Sells tuples with beer 'Bud':",["Are deleted","Get beer = NULL","Get beer = 'Budweiser'","Block the update"],2,"Update uses the CASCADE policy, so Sells changes the same way."],
+["FK","Same policies. You run <code>DELETE FROM Beers WHERE name='Bud'</code>. Sells tuples with 'Bud':",["Are deleted","Get beer = NULL","Stay as 'Bud'","Block the delete"],1,"Delete uses SET NULL."],
+["FK","With no policy given, deleting a Beers tuple that Sells refers to is:",["Cascaded","Set to NULL","Rejected","Allowed, leaving a dangling tuple"],2,"The default policy is reject."],
+["FK","An insert into Sells with a beer not in Beers (FK declared) is:",["Rejected","Cascaded into Beers","Set to NULL","Allowed"],0,"Policies apply only to changes in the referenced table. Bad inserts into the referencing table are always rejected."],
+["CHECK","Sells has <code>beer CHAR(20) CHECK (beer IN (SELECT name FROM Beers))</code>. A beer is deleted from Beers. The check:",["Rejects the delete","Is not checked, so Sells may now hold a beer not in Beers","Cascades the delete","Sets Sells.beer to NULL"],1,"Attribute checks run only on insert/update of that attribute. Unlike FKs, they ignore changes in other relations."],
+["CHECK","\"Only Joe's Bar may sell beer for more than $5\" must be written as:",["An attribute-based CHECK on price","A tuple-based CHECK","A foreign key","A NOT NULL constraint"],1,"It involves two attributes (bar and price) of the tuple."],
+["CHECK","Compared with an attribute-based CHECK on the same attribute, a tuple-based CHECK is checked:",["Less often","More often: whenever any attribute of the tuple changes","Only on delete","Only when the table is created"],1,"Slide 28."],
+["Assertion","Assertion FewBar: number of Bars &lt;= number of Drinkers. Which change can violate it?",["Inserting into Drinkers","Inserting into Bars","Updating Beers","Deleting from Bars"],1,"More bars could exceed drinkers. Deleting from Drinkers could too."],
+["Assertion","Which is true of assertions?",["They may only use one relation","They may refer to any relation and must remain true","They are checked only on insert","They are row-level triggers"],1,"An assertion condition may use any relation and attribute in the schema."],
+["Triggers","Another name for a trigger is:",["Assertion","ECA (event-condition-action) rule","Stored view","Constraint"],1,"Event, condition, action."],
+["Triggers","A trigger with no FOR EACH ROW is:",["Illegal","Row-level","Statement-level","Only for views"],2,"Absence of FOR EACH ROW means statement-level: runs once per statement."],
+["Triggers","Which REFERENCING is not allowed for an AFTER INSERT row-level trigger?",["NEW ROW AS n","NEW TABLE AS nt","OLD ROW AS o","None of these is allowed"],2,"An insertion has no old tuple."],
+["Triggers","INSTEAD OF can be used when the trigger is on:",["Any table","A view","An index","An assertion"],1,"INSTEAD OF intercepts modifications to a view and runs the action instead."],
+["Triggers","In an AFTER trigger, the WHEN condition is evaluated on:",["The database before the event","The database after the event","Only the new tuple, never the database","The system log"],1,"BEFORE vs AFTER decides which state; either way it is checked before the action runs."],
+["Triggers","A trigger action contains three INSERT statements. You must:",["Write three triggers","Wrap them in BEGIN ... END","Use FOR EACH STATEMENT","Use a WHEN clause"],1,"More than one statement → BEGIN ... END."],
+["Triggers","An UPDATE that changes 100 tuples fires a FOR EACH ROW trigger how many times?",["1","100","0","Depends on WHEN"],1,"Row-level runs once per modified tuple (WHEN then decides whether the action runs)."],
+["ACID","\"It appears to the user as if only one process runs at a time\" is:",["Atomicity","Consistency","Isolation","Durability"],2,"Isolation."],
+["ACID","\"The effects of a committed transaction survive a crash\" is:",["Atomicity","Consistency","Isolation","Durability"],3,"Durability."],
+["Isolation","Which isolation level allows dirty reads?",["SERIALIZABLE","REPEATABLE READ","READ COMMITTED","READ UNCOMMITTED"],3,"Only READ UNCOMMITTED reads uncommitted (dirty) data."],
+["Isolation","Which level prevents nonrepeatable reads but still allows phantoms?",["READ UNCOMMITTED","READ COMMITTED","REPEATABLE READ","SERIALIZABLE"],2,"Repeatable read: what was seen stays visible, but new inserted tuples may appear."],
+["Isolation","<code>SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;</code> alone gives a transaction that is:",["READ WRITE","READ ONLY","SERIALIZABLE","Invalid"],1,"With READ UNCOMMITTED the default access mode is READ ONLY. Add READ WRITE to write."],
+["Isolation","Sally runs READ COMMITTED; order is (max)(del)(ins)(min) and Joe commits. Sally gets:",["max 3.00, min 2.50","max 3.50, min 3.50","max 3.00, min 3.50","max 3.00, min 3.00"],2,"She sees only committed data but not the same data each time, so MAX &lt; MIN."],
+["Transactions","Two operations conflict if they are in different transactions, use the same item, and:",["Both are reads","At least one is a write","They are adjacent","They use different items"],1,"Read-write or write-write conflict."],
+["Views","<code>CREATE VIEW</code> without MATERIALIZED makes a:",["Stored copy","Virtual view (just a query)","Temporary table","Index"],1,"Default is virtual."],
+["Views","<code>INSERT INTO ParamountMovies VALUES('Star Trek', 1979)</code> (view on Movies WHERE studioName='Paramount') gives:",["An error","A Movies tuple with studioName = 'Paramount'","A Movies tuple with studioName NULL, which does not show in the view","A new row only in the view"],2,"Only title and year are supplied; other attributes become NULL. That is why an INSTEAD OF trigger is useful."],
+["Views","<code>DELETE FROM ParamountMovies WHERE title LIKE '%Trek%'</code> becomes:",["DELETE FROM Movies WHERE title LIKE '%Trek%'","DELETE FROM Movies WHERE title LIKE '%Trek%' AND studioName = 'Paramount'","An error: views cannot be deleted from","DROP VIEW ParamountMovies"],1,"The view's WHERE is ANDed into the delete."],
+["Mat. views","Which maintenance strategy can give out-of-date query results?",["Immediate","Lazy","Periodic","Incremental immediate"],2,"Periodic updates on a schedule; queries between updates see old data."],
+["Indexes","Workload on StarsIn: 80% Q1 (given star), 10% Q2 (given movie), 10% insert. Best choice?",["No index (9.2)","Star index only (4.6)","Movie index only (8.8)","Both indexes (4.2)"],3,"Both: 4(0.8)+4(0.1)+6(0.1)=4.2, the lowest."],
+["Indexes","Workload: 10% inserts, 90% \"price of a given beer at a given bar\". Which index helps and which hurts?",["Beers(manf) helps, Sells(bar, beer) hurts","Sells(bar, beer) helps, Beers(manf) hurts","Both help","Both hurt"],1,"Slide 38: SellInd matches the query; BeerInd is never used and only slows inserts."],
+["Auth","Privileges needed for <code>INSERT INTO Beers(name) SELECT beer FROM Sells WHERE NOT EXISTS (SELECT * FROM Beers WHERE name = beer)</code>:",["INSERT on Beers only","SELECT on Sells and Beers, INSERT on Beers (or Beers.name)","SELECT on Sells only","SELECT and INSERT on Sells"],1,"Slide 5."],
+["Auth","<code>GRANT SELECT, UPDATE(price) ON Sells TO sally;</code> Sally can:",["Update any attribute","Query Sells and update only price","Grant UPDATE(price) to others","Delete tuples"],1,"No grant option, and UPDATE is limited to price."],
+["Auth","A revokes P from B with RESTRICT, but B already granted P to C. Result:",["B and C lose P","Only B loses P","The REVOKE fails","C keeps P, B loses it"],2,"RESTRICT rejects the revocation if the privilege was passed on."],
+["Auth","In a grant diagram, <code>AP**</code> means:",["A has P with grant option","A owns the object (source of P)","A lost P","P was revoked"],1,"** = owner, which implies grant option."],
+["Auth","<code>REVOKE GRANT OPTION FOR P ON R FROM B CASCADE</code>:",["Removes P from B","Removes only B's ability to grant P; grants B made are removed","Has no effect","Removes P from everyone"],1,"B keeps P but not the grant option; nodes reachable only through B's grant option are deleted."]
+];
+const TF=[
+["A relation may have several UNIQUE constraints but only one PRIMARY KEY.",1,"Slide 5."],
+["A tuple-based CHECK is checked when a tuple is deleted from the relation.",0,"Tuple checks run on insert or update only."],
+["An attribute-based CHECK with a subquery on another relation is rechecked when that other relation changes.",0,"Checks are invisible to other relations."],
+["An assertion is removed with DROP ASSERTION.",1,"DROP ASSERTION &lt;name&gt;."],
+["Any trigger, row-level or statement-level, may refer to OLD TABLE and NEW TABLE.",1,"Slide 49."],
+["A statement-level trigger may use OLD ROW AS.",0,"Only row-level triggers can name single old/new tuples."],
+["CREATE OR REPLACE TRIGGER is useful when a trigger with that name already exists and you want to change it.",1,"Slide 45."],
+["In a trigger, UPDATE OF price ON Sells fires on any update to Sells.",0,"Only updates of the price attribute."],
+["Queries (SELECT statements) are useful in a trigger action.",0,"Slide 51: queries make no sense in an action, so actions are modifications."],
+["ROLLBACK makes a transaction's changes permanent.",0,"COMMIT does that. ROLLBACK aborts with no effect."],
+["A constraint violation can cause a rollback even if the programmer did not ask for one.",1,"Slide 12."],
+["SQL runs transactions serializably by default.",1,"Slide 8."],
+["Under READ COMMITTED, Sally can get MAX &lt; MIN.",1,"Interleaving (max)(del)(ins)(min) is allowed if Joe commits."],
+["Under REPEATABLE READ, a second read may see more tuples than the first.",1,"Phantoms (newly inserted tuples) may appear."],
+["If Joe runs SERIALIZABLE, Sally sees Joe's changes all-or-nothing even if she runs READ UNCOMMITTED.",0,"Isolation level only controls how you see the database. Sally's own level decides what she sees."],
+["SERIALIZABLE is the only isolation level that gives full ACID transactions.",1,"Slide 26."],
+["A materialized view is always up to date.",0,"It must be maintained; periodic maintenance can leave it out of date. A virtual view is always up to date."],
+["Any update on a view with aggregates can be mapped to the base table.",0,"E.g. updating Total_sal (a SUM) cannot be processed."],
+["WITH CHECK OPTION makes sure tuples updated through a view stay in the view.",1,"W12 slide 13."],
+["An index speeds up every operation on its relation.",0,"It slows insertions, deletions and updates, because the index must change too."],
+["An index can be built on attributes that are not a key of the relation.",1,"Slide 25."],
+["Granting a privilege to PUBLIC makes it available to every authorization ID.",1,"Slide 9."],
+["Revoking INSERT on R from V also removes V's separately granted INSERT(A) on R.",0,"Revoking a general privilege does not revoke a special case granted separately (Example 10.6)."],
+["NATURAL JOIN keeps both copies of attributes with the same name.",0,"It keeps one copy."],
+["A WHERE clause keeps tuples whose condition is UNKNOWN.",0,"Only TRUE."]
+];
+const $=id=>document.getElementById(id);
+const L=["A","B","C","D"];
+function render(listId,data,tf){
+  $(listId).innerHTML=data.map((q,i)=>{
+    const opts=tf?["True","False"]:q[2];
+    const t=tf?q[0]:q[1], tag=tf?"":`<small>${q[0]}</small>`;
+    return `<div class="mc ${tf?'tf':''}" data-i="${i}"><div class="t">${tag}${i+1}. ${t}</div><div class="opts">${opts.map((o,j)=>`<button type="button" data-j="${j}">${tf?o:L[j]+'. '+o}</button>`).join('')}</div><div class="why"></div></div>`;
+  }).join('');
+}
+function wire(listId,scoreId,resetId,data,tf){
+  let right=0,done=0;
+  const show=()=>$(scoreId).textContent=`${right} / ${done}`;
+  $(listId).addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    const box=b.closest('.mc');if(box.classList.contains('done'))return;
+    const q=data[+box.dataset.i], j=+b.dataset.j;
+    const ans=tf?(q[1]?0:1):q[3], why=tf?q[2]:q[4];
+    box.querySelectorAll('button').forEach((x,k)=>{x.disabled=true;if(k===ans)x.classList.add('right')});
+    if(j!==ans)b.classList.add('wrong');else right++;
+    done++;
+    box.querySelector('.why').innerHTML=(j===ans?'<b>Correct.</b> ':'<b>Answer: '+(tf?(q[1]?'True':'False'):L[ans])+'.</b> ')+why;
+    box.classList.add('done');show();
+  });
+  $(resetId).addEventListener('click',()=>{right=0;done=0;render(listId,data,tf);show()});
+}
+render('mcl',MC,false);render('tfl',TF,true);
+wire('mcl','mcs','mcr',MC,false);wire('tfl','tfs','tfr',TF,true);
+}
+</script>
+</body>
+</html>
